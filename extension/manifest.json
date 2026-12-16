@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "SnapDropper",
+  "description": "Save authorized videos and clips from YouTube, X, Instagram and other supported sites.",
+  "version": "1.1.0",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvWs0yBDGu0aUExh+/WsXM2vMXKFT0Z1gkVwUbXHfg7fXAK6RxdLSfmPfC9Dbxwy6i/SfN3fU7Q+4kv9TU6AaxrU8HfYgSmaY9XibNK0aXhej2COaD3fBHcEbWf7CyVUb7q3WEuTf4e83Djc0Ge74WCPqkbQpYFztujfB6FzDcLFKNot7jL9CWWxNOMXjJgJoALhimL9MHROGEXhaznnPSFUQ440DXH0B7p4AiXQNtVeCs/S6533PoI6GZKEhtflMrb4x5Wkxd35FAyUeBEiVh57JwKtVpQJFy4Cx80Yu+yOo15XX3BYWbC543/nVhITCOZfjyR/cMwMHdqeJ6D+arwIDAQAB",
+  "permissions": ["activeTab", "scripting", "nativeMessaging", "storage", "offscreen", "sidePanel", "alarms"],
+  "host_permissions": [
+    "https://*.youtube.com/*", "https://youtu.be/*",
+    "https://*.x.com/*", "https://*.twitter.com/*", "https://*.instagram.com/*"
+  ],
+  "side_panel": { "default_path": "panel.html" },
+  "action": {
+    "default_title": "SnapDropper",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "24": "icon24.png",
+      "32": "icon32.png",
+      "48": "icon48.png"
+    }
+  },
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' https:"
+  }
+}

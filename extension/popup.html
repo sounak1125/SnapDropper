@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SnapDropper</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10M21 10v4"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7h20"/></symbol>
+    <symbol id="reload" viewBox="0 0 24 24"><path d="M20 10a8.5 8.5 0 1 0 0 5M20 4v6h-6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+    <symbol id="listen" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="pinIcon" viewBox="0 0 24 24"><path d="m14 3 7 7m-6-6-6 5-4 1 9 9 1-4 5-6M9.5 14.5 3 21"/></symbol>
+  </svg>
+  <header><span class="brand"><svg><use href="#down"/></svg></span>SnapDropper
+    <button id="reset" hidden title="Reset this video's settings">Reset</button>
+    <button id="refresh" title="Refresh video" aria-label="Refresh video" hidden><svg><use href="#reload"/></svg></button>
+    <button id="folderSettings" title="Download folder" aria-label="Download folder"><svg><use href="#folder"/></svg></button>
+    <button id="pin" type="button" title="Keep open in the side panel" aria-label="Pin SnapDropper" aria-pressed="false"><svg><use href="#pinIcon"/></svg></button>
+  </header>
+  <p id="pinError" role="alert" hidden></p>
+  <p id="folderError" role="alert" hidden></p>
+  <dialog id="folderDialog" aria-labelledby="folderHeading">
+    <div class="row"><h2 id="folderHeading">Download folder</h2>
+      <button id="closeFolder" aria-label="Close">×</button></div>
+    <p>Save all future videos, audio and clips here.</p>
+    <p id="folderPath" dir="auto">Downloads</p>
+    <button class="primary" id="chooseFolder"><svg><use href="#folder"/></svg>Choose folder…</button>
+    <button class="text" id="resetFolder" hidden>Use Downloads</button>
+  </dialog>
+  <main>
+    <select id="amazonVideo" aria-label="Amazon video" hidden></select>
+    <section id="preview" hidden>
+      <div class="cover"><svg><use href="#play"/></svg><img alt="" id="thumb" referrerpolicy="no-referrer" hidden><time id="time"></time></div>
+      <h1 dir="auto" id="title"></h1><p id="channel" dir="auto"></p>
+    </section>
+    <section id="options" hidden>
+      <div class="tabs" role="group" aria-label="File format">
+        <button id="video" aria-pressed="true"><svg><use href="#play"/></svg>MP4 Video</button>
+        <button id="audio" aria-pressed="false"><svg><use href="#sound"/></svg>MP3 Audio</button>
+      </div>
+      <div class="row quality-line">
+        <label for="quality">Quality</label>
+        <button id="location" aria-haspopup="dialog"><svg><use href="#folder"/></svg><span id="locationName">Downloads</span><b>Change</b></button>
+      </div>
+      <div id="selector"><select id="quality"></select></div>
+      <div id="best" hidden>Best available audio <svg><use href="#check"/></svg></div>
+      <button id="trim" role="switch" aria-checked="false" aria-controls="editor">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><path d="M7.2 8.2 20 21M7.2 15.8 20 3"/></svg>
+        Trim <span class="switch"></span>
+      </button>
+      <section id="editor" hidden>
+        <div id="timeline">
+          <div class="rail"><div id="selection"></div><span id="playhead" hidden></span></div>
+          <input type="range" id="startHandle" aria-label="Clip start" min="0" step="1">
+          <input type="range" id="endHandle" aria-label="Clip end" min="0" step="1">
+        </div>
+        <div class="row endpoints"><span>00:00</span><span id="length"></span></div>
+        <div class="times">
+          <label>Start<input id="start" maxlength="16" type="text" spellcheck="false" autocomplete="off" aria-describedby="trimStatus"></label>
+          <label>End<input id="end" maxlength="16" type="text" spellcheck="false" autocomplete="off" aria-describedby="trimStatus"></label>
+        </div>
+        <div class="row" id="trimStatus" role="status"></div>
+        <div id="audition">
+          <button id="playClip" type="button" title="Preview the selection in the current player">
+            <svg aria-hidden="true"><use id="playIcon" href="#listen"/></svg><span id="playText">Preview</span>
+          </button>
+          <span id="playNote">Plays in this tab</span>
+        </div>
+        <p id="playError" role="alert" hidden></p>
+      </section>
+      <p id="otherJob" role="status" hidden></p>
+      <button class="primary" id="save"><svg><use href="#down"/></svg><span id="saveLabel">Download</span></button>
+    </section>
+    <section id="message" role="status" hidden>
+      <span id="emblem"><svg><use id="symbol" href="#play"/></svg></span>
+      <h2 id="headline"></h2><p id="detail"></p>
+      <button class="secondary" id="retry" hidden>Try again</button>
+      <button class="secondary" id="checkPage" hidden>Check this page</button>
+    </section>
+    <section id="transfer" hidden>
+      <div class="row"><strong id="stage" role="status"></strong><b id="percentage"></b></div>
+      <progress max="100" aria-label="Download progress"></progress>
+      <div class="row"><span id="filetype"></span><span id="rate"></span></div>
+      <p id="clipRange" hidden></p>
+      <button class="secondary" id="cancel">Cancel</button>
+    </section>
+    <section id="complete" hidden>
+      <h2 role="status"><svg><use href="#check"/></svg><span id="savedTo">Saved to Downloads</span></h2>
+      <p id="filename"></p>
+      <button class="primary" id="open"><svg><use href="#folder"/></svg>Open Folder</button>
+      <button class="text" id="again">Download another format</button>
+    </section>
+  </main>
+  <dialog id="updateDialog" aria-labelledby="updateHeading">
+    <div class="row"><h2 id="updateHeading">Updates</h2><button id="dismissUpdate" aria-label="Close updates">×</button></div>
+    <p id="updateStatus" role="status"></p>
+    <p id="updateNotes" hidden></p>
+    <p id="updateError" role="alert" hidden></p>
+    <button class="primary" id="updateAction">Check for updates</button>
+    <a id="releases" href="https://github.com/sounak1125/SnapDropper/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+  </dialog>
+  <footer><span>Made by</span> <strong>Sounak</strong><button id="version" aria-haspopup="dialog" title="Check for updates"></button></footer>
+</body>
+</html>

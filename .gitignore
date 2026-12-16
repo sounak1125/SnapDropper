@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.test/
+*.zip
+*.zip.sig
+*.pfx
+*.key
+*.p12
+.env*
+output/
+tmp/

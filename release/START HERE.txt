@@ -1,0 +1,99 @@
+SnapDropper 1.1.0
+Made by Sounak
+
+Open How to Install.pdf for step-by-step screenshots.
+
+For Google Chrome on Windows 10 or 11, x64 (Intel or AMD).
+
+UPDATES
+
+Version 1.1.0 checks GitHub Releases when Chrome starts and every hour.
+Click the version at the bottom of the popup to check now. When an update
+is available, read the notes and click Update now. Keep Chrome open, then
+choose Reload extension. Your saved download folder stays the same.
+
+UPGRADING FROM 1.0.x OR REPAIRING THE INSTALLATION
+
+Finish downloads and exit Chrome. Extract this ZIP and run Install.cmd.
+Reopen Chrome, visit chrome://extensions and click Reload on SnapDropper.
+Review the new permissions and enable the extension if prompted. You do
+not need to load a second copy.
+
+INSTALL
+
+1. Right-click the ZIP, choose Extract All and open the extracted folder.
+2. Open Install.cmd and wait for the green installed message.
+   The first setup downloads about 181 MB. Allow 1 GB of free space.
+3. Open chrome://extensions in Chrome. Turn on Developer mode.
+4. Choose Load unpacked. Paste this into the folder field, then Select Folder.
+
+   %LOCALAPPDATA%\SnapDropper\extension
+
+5. Open Chrome's puzzle-piece menu and pin SnapDropper.
+
+No administrator account or developer software is needed. Keep the ZIP for
+uninstalling. You can remove the extracted setup folder after installation.
+If your browser is managed, your administrator may restrict unpacked extensions.
+The Windows installer has no Authenticode certificate. Get the ZIP from
+https://github.com/sounak1125/SnapDropper/releases/latest
+
+USE
+
+Play a video or open an individual post and click SnapDropper. Check the title,
+choose MP4 or MP3 and click Download. Turn on Trim for a clip. Drag the handles
+or enter times and choose Preview to check the selection before saving.
+
+On Amazon shopping pages, open the product, wait for the videos to load
+and click the SnapDropper toolbar icon. Use the menu above the thumbnail
+to switch between public demos and customer reviews. To preview a trim,
+play the same video on the page before opening SnapDropper. Prime Video
+and protected streams are outside this feature.
+
+Click the pin inside SnapDropper to keep editing in Chrome's side panel
+while you use the page. Click it again or use the panel's X to close it.
+The regular popup also remembers your format, quality and trim settings
+for the last 32 videos during this Chrome session. Return to a video to
+resume editing. Reset clears only the current video's settings. Restarting
+Chrome or reloading the extension clears saved edits.
+
+Click Change beside the folder name, then Choose folder. Select a folder in
+Windows and click Use this folder. Reopen the popup if it closes. This becomes
+your default for future videos, audio and clips, even after restarting Chrome.
+Choose Use Downloads to reset. Open Folder opens the actual saved location.
+
+Keep Chrome running. The toolbar shows progress. A chime confirms a successful
+save. MP3 needs a source with audio.
+
+Supports public YouTube videos, Shorts, X posts, Instagram Reels and other
+compatible HTTPS pages. If a feed shows the wrong video, open the individual
+post. Site changes, login requirements, DRM and live streams may prevent
+downloads. Use only when authorized by the site and the rights holder.
+
+PRIVACY AND SETUP
+
+Update checks request the latest public release from GitHub without sending
+video links or settings. Updates check the SHA-256 digest and a separate
+SnapDropper signature before installing the extension and Windows helper.
+
+SnapDropper requests side panel access and site access for YouTube, X
+(including Twitter) and Instagram so the open panel can follow the active
+video across tabs and feeds. For other sites, click the toolbar icon on
+that tab to grant temporary access. SnapDropper sends
+the selected ID or URL to a local Windows helper. Your PC contacts source sites
+for metadata, thumbnails and media. The helper does not import browser cookies.
+There is no hosted conversion service or analytics.
+
+Setup installs files in %LOCALAPPDATA%\SnapDropper and registers the local
+helper in your user account for this Chrome extension. Setup downloads Node.js
+from nodejs.org and yt-dlp and Gyan's FFmpeg build from GitHub. It verifies
+SHA-256 hashes. The helper includes the .NET runtime. Notices are in files.
+
+TROUBLESHOOT OR REMOVE
+
+If setup fails, check your connection and free space, then try again.
+If the helper is missing, close the popup, run Install.cmd again and reload
+SnapDropper at chrome://extensions. Do not install the extension twice.
+
+To remove, finish or cancel current downloads, remove SnapDropper from Chrome
+at chrome://extensions and run Uninstall.cmd from the extracted ZIP.
+Uninstalling leaves your saved media in place.
