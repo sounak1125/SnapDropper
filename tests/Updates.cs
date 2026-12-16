@@ -13,6 +13,19 @@ static class UpdateTests
 
     public static void Run(string path)
     {
+        var bytes = new byte[4 * 65536];
+        using var output = new MemoryStream();
+        var values = new List<int>();
+        Updates.ReadPackage(new MemoryStream(bytes),output,bytes.Length,
+            msg => values.Add(JsonSerializer.SerializeToElement(msg).GetProperty("percent").GetInt32()),default).GetAwaiter().GetResult();
+        Assert(values.SequenceEqual([25,50,75,100]) && output.Position==0,"update progress tracks bytes and rewinds for signature verification");
+        foreach (var size in new[] {bytes.Length - 1, bytes.Length + 1}) {
+            using var temp = new MemoryStream();
+            try {
+                Updates.ReadPackage(new MemoryStream(bytes),temp,size,null,default).GetAwaiter().GetResult();
+                throw new Exception("Bad length accepted");
+            } catch (UserError) { Assert(true,"reject incorrect update length"); }
+        }
         var tag = Path.GetFileName(path).Split('-')[1];
         var name = Path.GetFileName(path);
         var signature = File.ReadAllBytes(path + ".sig");

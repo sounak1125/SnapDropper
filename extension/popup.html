@@ -100,12 +100,19 @@
   </main>
   <dialog id="updateDialog" aria-labelledby="updateHeading">
     <div class="row"><h2 id="updateHeading">Updates</h2><button id="dismissUpdate" aria-label="Close updates">×</button></div>
-    <p id="updateStatus" role="status"></p>
+    <div class="row"><p id="updateStatus" role="status"></p><b id="updatePercent" hidden></b></div>
+    <progress id="updateProgress" max="100" aria-label="Update download" hidden></progress>
     <p id="updateNotes" hidden></p>
     <p id="updateError" role="alert" hidden></p>
     <button class="primary" id="updateAction">Check for updates</button>
     <a id="releases" href="https://github.com/sounak1125/SnapDropper/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
   </dialog>
-  <footer><span>Made by</span> <strong>Sounak</strong><button id="version" aria-haspopup="dialog" title="Check for updates"></button></footer>
+  <footer>
+    <div class="credit">
+      <span>Made by</span>
+      <strong>Sounak<svg viewBox="0 0 90 10" aria-hidden="true"><path pathLength="1" d="M2 8 Q38 -1 86 4 Q62 5 50 9"/></svg></strong>
+    </div>
+    <button id="version" aria-haspopup="dialog" title="Check for updates"></button>
+  </footer>
 </body>
 </html>

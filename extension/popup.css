@@ -48,7 +48,10 @@ label { font-size:12px; font-weight:600; color:#c1c1ca; display:block; margin:0 
 select,#best { width:100%; height:42px; border-radius:10px; padding:0 13px; appearance:none; background:#202026; border:1px solid #393941 }
 select:hover { border-color:#63636e }
 #amazonVideo { appearance:auto; height:34px; margin-bottom:10px; font-size:13px; padding:0 7px; text-overflow:ellipsis }
-body:has(#amazonVideo:not([hidden])):has(#editor:not([hidden])) header { height:46px }
+body:has(#amazonVideo:not([hidden])):has(#editor:not([hidden])) header { height:42px }
+body:has(#editor:not([hidden])) #amazonVideo { height:30px; margin-bottom:5px }
+body:has(#amazonVideo:not([hidden])):has(#editor:not([hidden])) :is(#quality,#best) { height:36px }
+body:has(#amazonVideo:not([hidden])):has(#editor:not([hidden])) #selector::after { top:12px }
 body:has(#amazonVideo:not([hidden])):has(#editor:not([hidden])) #timeline { margin-top:5px }
 body:has(#amazonVideo:not([hidden])):has(#editor:not([hidden])) .tabs { margin:7px 0 }
 body:has(#amazonVideo:not([hidden])):has(#editor:not([hidden])) footer { margin-top:3px }
@@ -106,17 +109,48 @@ dialog h2 { color:white }
 #closeFolder,#dismissUpdate { width:26px; height:26px; font-size:21px; color:#c1c1ca; background:#343439 }
 #updateNotes { white-space:pre-line; max-height:145px; overflow:auto; padding:10px; background:#141419; color:#eee; border-radius:8px; margin-top:10px }
 #updateError { color:#ff929c }
+#updatePercent { color:#ff8996; font-variant-numeric:tabular-nums; margin-top:4px }
+#updateProgress { height:8px; background:#383841; margin:10px 0 14px }
 #releases { display:block; margin-top:12px; text-align:center; color:#ff8996; font-size:12px }
-#version { font-size:11px; padding:4px 7px; color:#babac1; background:#25252b; border-radius:7px }
-#version.available { background:#ff536126; color:#ff8893 }
-#version:hover { color:white }
+#version { font-size:9px; letter-spacing:.55px; font-weight:500; height:19px; padding:0 14px; color:#9999a7 }
+#version.available { color:#ff8893; font-size:11px; font-weight:600 }
+#version:hover { color:white; text-decoration:underline }
 #folderPath { padding:10px; background:#141419; color:#efeff4; margin-top:12px; border-radius:9px; max-height:90px; overflow:auto; user-select:text }
 #folderError { color:#ff929c; margin:0 0 8px }
-footer { display:flex; align-items:center; justify-content:center; gap:7px; height:27px; margin-top:9px }
-footer::before,footer::after { content:""; flex:1; max-width:44px; height:1px; background:linear-gradient(90deg,transparent,#56505b); margin:0 4px }
-footer::after { transform:rotate(180deg) }
-footer span { font-size:10px; font-weight:600; letter-spacing:1.4px; text-transform:uppercase; color:#b2acba }
-footer strong { font:700 17px/1.3 "Segoe Script","Lucida Handwriting",cursive; letter-spacing:-.7px; color:#ff7280; transform:rotate(-4deg) }
+footer { display:flex; flex-direction:column; align-items:center; margin-top:10px }
+.credit { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; height:31px }
+.credit::before,.credit::after { content:""; flex:1; max-width:52px; height:1px; background:linear-gradient(90deg,transparent,#62424e); margin:0 4px }
+.credit::after { transform:rotate(180deg) }
+.credit span { font-size:10px; font-weight:600; letter-spacing:1.6px; text-transform:uppercase; color:#c2bbc8 }
+.credit strong {
+  position:relative; transform:rotate(-5deg); padding:0 4px 3px 2px;
+  font:700 20px/1.25 "Segoe Script","Lucida Handwriting",cursive; letter-spacing:-.85px;
+  /* The signature must remain readable even when Chrome skips background painting. */
+  color:#ff7284;
+  animation:signature-shine 5s ease-in-out infinite;
+}
+.credit svg { position:absolute; width:100%; height:10px; left:0; bottom:-1px; stroke:#ff6277; stroke-width:1.4 }
+.credit path { stroke-dasharray:1; animation:signature-stroke 5s ease-in-out infinite }
+@keyframes signature-shine {
+  0%,8%,44%,100% { color:#ff7284; text-shadow:0 0 0 transparent }
+  24% { color:#ffb4b8; text-shadow:0 0 9px #ff51658c }
+}
+@keyframes signature-stroke {
+  0% { stroke-dashoffset:1; opacity:0 }
+  8% { opacity:1 }
+  25%,84% { stroke-dashoffset:0; opacity:1 }
+  100% { stroke-dashoffset:0; opacity:0 }
+}
+@media (prefers-reduced-motion:reduce) {
+  .credit strong,.credit path { animation:none }
+}
+@media (forced-colors:active) { .credit strong { animation:none; color:CanvasText } }
+body:has(#message:not([hidden])) footer { padding-bottom:7px }
+body:not(.panel) { padding-bottom:3px }
+body:not(.panel) header { height:52px }
+body:not(.panel) .tabs { margin:10px 0 }
+body:not(.panel) #save { margin-top:12px }
+body:not(.panel):has(#editor:not([hidden])) footer { margin-top:5px }
 #message,#complete { text-align:center; padding:22px 0 6px }
 #message { padding:24px 10px }
 #preview:not([hidden]) ~ #message { padding:20px 0 4px; border-top:1px solid #303038; margin-top:16px }

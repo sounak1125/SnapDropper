@@ -6,7 +6,7 @@ const base = "chrome-extension://hcabdiipdgbmoghdcagmgdkbfpjmndkp/";
 (async () => {
   const ctx = await chromium.launchPersistentContext("", {
     headless: true, channel: "chromium", executablePath: process.env.TEST_CHROMIUM,
-    viewport: { width: 352, height: 600 },
+    viewport: { width: 352, height: 600 }, deviceScaleFactor: Number(process.env.TEST_SCALE || 1),
     args: ["--disable-extensions-except=" + ext, "--load-extension=" + ext]
   });
   try {
@@ -24,6 +24,20 @@ const base = "chrome-extension://hcabdiipdgbmoghdcagmgdkbfpjmndkp/";
     }
     let page = await popup();
     await page.getByText("Open a video").waitFor({ timeout: 5000 });
+    const signature = page.locator(".credit strong");
+    await signature.evaluate(el => {
+      el.style.backgroundImage = "none";
+      for (const a of el.getAnimations({subtree:true})) a.pause();
+    });
+    for (const t of [0, 400, 1200, 2200, 4800]) {
+      const color = await signature.evaluate((el,time) => {
+        for (const a of el.getAnimations({subtree:true})) a.currentTime = time;
+        return getComputedStyle(el).webkitTextFillColor;
+      }, t);
+      assert.match(color, /^rgb\(/, "The signature must have an opaque fill at " + t + "ms");
+    }
+    if (process.env.PREVIEW) await page.locator("body").screenshot({path:".test/empty-footer.png"});
+    console.log("PASS: name stays opaque throughout the empty popup animation");
     console.log("PASS: non-video popup");
     await page.close();
     const sample = "https://www.youtube.com/watch?v=YE7VzlLtp-4";
@@ -127,6 +141,17 @@ const base = "chrome-extension://hcabdiipdgbmoghdcagmgdkbfpjmndkp/";
     page = await popup("https://www.youtube.com/shorts/YE7VzlLtp-4");
     await page.locator("#options").waitFor();
     assert.equal(await page.locator("footer strong").textContent(), "Sounak");
+    const credit = await page.locator(".credit").boundingBox();
+    const version = await page.locator("#version").boundingBox();
+    assert(version.y >= credit.y + credit.height && Math.abs(version.x + version.width/2 - 176) < 1);
+    assert.equal(await page.locator(".credit").evaluate(el => el.getAnimations({subtree:true}).length),2);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert.equal(await page.locator(".credit").evaluate(el => el.getAnimations({subtree:true}).length),0);
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.locator("#version").click();
+    await page.locator("#updateDialog").waitFor();
+    await page.locator("#dismissUpdate").click();
+    console.log("PASS: signature animation, reduced motion and centered update button below credit");
     await page.locator("#title").evaluate(h => h.textContent = "A full two-line video title to check the footer stays visible");
     assert(await page.locator("body").evaluate(body => body.scrollHeight <= 600));
     if (process.env.PREVIEW) await page.locator("body").screenshot({path:".test/credit.png"});

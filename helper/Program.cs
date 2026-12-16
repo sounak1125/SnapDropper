@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Text.Json;
 
 record Request(string Type, string? Id, string? Format, int Resolution, ClipRange? Trim,
-    string? Url, int Item, double Duration, string? AmazonTitle, string? SavedFolder, string? Version);
+    string? Url, int Item, double Duration, string? AmazonTitle, string? SavedFolder, string? Version, bool ReportProgress);
 
 class Host(nint owner)
 {
@@ -51,7 +51,8 @@ class Host(nint owner)
                 object result;
                 try {
                     if (request.Type is "checkUpdate" or "installUpdate") {
-                        result = await Updates.Handle(request.Type, request.Version, token);
+                        // 1.1.0 closes the port on the first response.
+                        result = await Updates.Handle(request.Type, request.Version, token, request.ReportProgress ? Send : null);
                     } else if (request.Type is "getFolder" or "chooseFolder" or "resetFolder") {
                         var folder = request.Type switch {
                             "chooseFolder" => await FolderPicker.Pick(folders, owner),

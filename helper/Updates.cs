@@ -121,7 +121,25 @@ static class Updates
         }
     }
 
-    public static async Task<object> Handle(string type, string? requested, CancellationToken token)
+    internal static async Task ReadPackage(Stream source, MemoryStream target, long size, Action<object>? send, CancellationToken token)
+    {
+        byte[] buffer = new byte[65536];
+        int last = -1;
+        int count;
+        while ((count = await source.ReadAsync(buffer, token)) > 0) {
+            if (target.Length + count > size) throw new UserError("Unexpected update size. No changes were made.");
+            target.Write(buffer, 0, count);
+            int percent = (int)(100 * target.Length / size);
+            if (percent != last) {
+                send?.Invoke(new { type = "updateProgress", stage = "download", percent });
+                last = percent;
+            }
+        }
+        if (target.Length != size) throw new UserError("Incomplete download. Retry the update.");
+        target.Position = 0;
+    }
+
+    public static async Task<object> Handle(string type, string? requested, CancellationToken token, Action<object>? send)
     {
         var home = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
         var installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SnapDropper");
@@ -137,12 +155,21 @@ static class Updates
             throw new UserError("Check for updates again or install the latest Windows ZIP.");
         string asset = $"https://github.com/{Repo}/releases/download/v{version}/{release.FileName}";
         var signature = await Client.GetByteArrayAsync(asset + ".sig",token);
-        using var data = new MemoryStream(await Client.GetByteArrayAsync(asset,token),false);
+        using var data = new MemoryStream((int)release.Size);
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(token)) {
+            timeout.CancelAfter(TimeSpan.FromMinutes(3));
+            using var response = await Client.GetAsync(asset,HttpCompletionOption.ResponseHeadersRead,timeout.Token);
+            response.EnsureSuccessStatusCode();
+            using var source = await response.Content.ReadAsStreamAsync(timeout.Token);
+            await ReadPackage(source,data,release.Size,send,timeout.Token);
+        }
+        send?.Invoke(new {type="updateProgress",stage="verify",percent=100});
         Verify(release,data,signature);
         using var archive = new ZipArchive(data,ZipArchiveMode.Read);
         using var updateLock = new FileStream(Path.Combine(home,".update-lock"), FileMode.OpenOrCreate,FileAccess.ReadWrite,
             FileShare.None,1,FileOptions.DeleteOnClose);
         token.ThrowIfCancellationRequested();
+        send?.Invoke(new {type="updateProgress",stage="install",percent=100});
         Apply(home,archive,release.Version);
         return new {type="installed",version};
     }

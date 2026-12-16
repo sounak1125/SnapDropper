@@ -20,7 +20,7 @@ test("install checks, hourly alarm, manual install, transfer guard, retry and re
       connectNative:()=> {
         connections++;
         return {onMessage:{addListener:fn=>sendReply=fn},onDisconnect:event(),disconnect(){},
-          postMessage:m=>assert.deepEqual(m,{type:"installUpdate",version:"1.2.0"})};
+          postMessage:m=>assert.deepEqual(m,{type:"installUpdate",version:"1.2.0",reportProgress:true})};
       }
     },
     alarms:{get:async()=>alarm,create:async(name,data)=>{alarm={name,...data}},onAlarm:event()}
@@ -49,9 +49,20 @@ test("install checks, hourly alarm, manual install, transfer guard, retry and re
   assert.equal(connections,0);
   await updates.install("1.2.0");
   assert(updates.blocked);
+  assert.equal(state.percent,0);
+  for (const percent of [16,52,47,101]) sendReply({type:"updateProgress",stage:"download",percent});
+  assert.equal(state.percent,52);
+  assert(updates.blocked);
+  sendReply({type:"updateProgress",stage:"verify",percent:100});
+  assert.equal(state.percent,100);
+  assert.match(state.busy,/Verifying/);
   sendReply({type:"error",message:"Verification failed"});
+  assert.equal(state.percent,null);
   assert(!updates.blocked);
   await updates.install("1.2.0");
+  assert.equal(state.percent,0);
+  sendReply({type:"updateProgress",stage:"install",percent:100});
+  assert.match(state.busy,/Installing/);
   sendReply({type:"installed",version:"1.2.0"});
   assert(state.installed && updates.blocked);
   await updates.reload();

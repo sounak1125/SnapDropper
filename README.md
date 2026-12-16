@@ -20,7 +20,9 @@ Choose MP4 up to 4K where available, convert audio to MP3, preview a clip and tr
 
 Starting with 1.1.0 the helper checks the public GitHub Releases API when Chrome starts and every hour. The version button at the bottom of the popup also lets you check immediately. Update checks send no video URLs, folder paths or account details. GitHub receives ordinary HTTPS requests.
 
-When an update is available, click the update label to review the notes. Choose **Update now**, keep Chrome running, then click **Reload extension**. The Windows installation verifies GitHub's SHA-256 digest and the developer's RSA-PSS signature before replacing the helper and extension. Downloads and folder preferences stay in place. Reloading clears session edits. For an interrupted installation or a dependency upgrade, run the latest **Install.cmd**.
+When an update is available, click the label below **Made by Sounak** to review the notes. Choose **Update now** and keep Chrome running. Starting in 1.1.1, a bar shows the percentage of the ZIP downloaded. Reopen the popup to check progress. At 100%, wait for signature verification and installation, then click **Reload extension**. Version 1.1.0 uses its original status message during the upgrade to 1.1.1.
+
+The Windows installation verifies GitHub's SHA-256 digest and the developer's RSA-PSS signature before replacing the helper and extension. Downloads and folder preferences stay in place. Reloading clears session edits. For an interrupted installation or a dependency upgrade, run the latest **Install.cmd**.
 
 Source checkouts receive notifications only. Update the checkout and rerun **Setup.cmd** to avoid overwriting local development work. See [Publishing releases](docs/PUBLISHING.md) for the maintainer workflow.
 

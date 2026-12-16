@@ -1,4 +1,4 @@
-SnapDropper 1.1.0
+SnapDropper 1.1.1
 Made by Sounak
 
 Open How to Install.pdf for step-by-step screenshots.
@@ -7,10 +7,12 @@ For Google Chrome on Windows 10 or 11, x64 (Intel or AMD).
 
 UPDATES
 
-Version 1.1.0 checks GitHub Releases when Chrome starts and every hour.
+SnapDropper checks GitHub Releases when Chrome starts and every hour.
 Click the version at the bottom of the popup to check now. When an update
 is available, read the notes and click Update now. Keep Chrome open, then
 choose Reload extension. Your saved download folder stays the same.
+Starting in 1.1.1, the bar shows the percentage of the ZIP downloaded.
+At 100%, wait for verification and installation to finish before reloading.
 
 UPGRADING FROM 1.0.x OR REPAIRING THE INSTALLATION
 

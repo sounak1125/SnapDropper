@@ -12,7 +12,7 @@ export function setupUpdates(host, prepare) {
   const save = () => chrome.storage.local.set({updateInfo:info});
   const loaded = chrome.storage.local.get("updateInfo").then(({updateInfo}) => {
     if (updateInfo?.current === current) {
-      info = {...updateInfo, busy:""};
+      info = {...updateInfo, busy:"", percent:null};
       if (updateInfo.busy) return save();
     } else info = {current};
   });
@@ -39,20 +39,32 @@ export function setupUpdates(host, prepare) {
       return save();
     }
     installing = true;
-    info = {...info, busy:"Downloading and verifying the update…", error:""};
+    info = {...info, busy:"Preparing download…", percent:0, error:""};
     await save();
     // A dedicated native port keeps this worker alive when the popup closes.
     const port = chrome.runtime.connectNative(host);
     function finish(reply) {
       installing = false;
       const installed = reply?.type === "installed" && reply.version === version;
-      info = {...info, busy:"", installed, error:installed ? "" :
+      info = {...info, busy:"", percent:null, installed, error:installed ? "" :
         reply?.message || "Update interrupted. Retry or use the Windows ZIP on GitHub."};
       void save();
     }
-    port.onMessage.addListener(reply => {port.disconnect(); finish(reply);});
+    port.onMessage.addListener(reply => {
+      if (reply.type === "updateProgress") {
+        if (!Number.isInteger(reply.percent) || reply.percent < info.percent || reply.percent > 100) return;
+        const busy = {download:"Downloading update", verify:"Verifying signature…", install:"Installing update…"}[reply.stage];
+        if (busy) {
+          info = {...info, busy, percent:reply.percent};
+          void save();
+        }
+        return;
+      }
+      port.disconnect();
+      finish(reply);
+    });
     port.onDisconnect.addListener(() => {void chrome.runtime.lastError; finish();});
-    port.postMessage({type:"installUpdate", version});
+    port.postMessage({type:"installUpdate", version, reportProgress:true});
   }
   async function schedule() {
     if (!await chrome.alarms.get(alarm)) await chrome.alarms.create(alarm,{periodInMinutes:60});

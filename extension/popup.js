@@ -87,6 +87,14 @@ function availability(otherJob) {
   if (!$("options").hidden) selectedRange();
 }
 function render(s) {
+  if (s.type === "updating") {
+    render({type:"empty"});
+    $("headline").textContent = "SnapDropper update";
+    $("detail").textContent = "Click the update button below to see progress or finish installation.";
+    $("checkPage").hidden = true;
+    if (!$("updateDialog").open) $("updateDialog").showModal();
+    return;
+  }
   if (s.type === "destination") {
     const label = s.folder?.label || "Downloads";
     $("locationName").textContent = s.picking ? "Choosing folder…" : label;
@@ -126,7 +134,7 @@ function render(s) {
     availability(s.otherJob);
   } else if (type === "progress") {
     $("stage").textContent = s.stage;
-    const bar = document.querySelector("progress");
+    const bar = $("transfer").querySelector("progress");
     if (s.percent == null) bar.removeAttribute("value");
     else bar.value = s.percent;
     $("percentage").textContent = s.percent == null ? "" : Math.floor(s.percent) + "%";
@@ -261,19 +269,25 @@ function updateUI(info) {
   const available = !!info.available;
   const install = available && info.managed;
   $("version").classList.toggle("available",available);
-  $("version").textContent = info.installed ? "Reload now" : available ? "Update " + info.version : "v" + version;
+  const progressing = Number.isInteger(info.percent);
+  $("version").textContent = progressing ? "Update " + info.percent + "%" : info.installed ? "Reload now" : available ? "Update " + info.version : "v" + version;
+  $("updateProgress").hidden = $("updatePercent").hidden = !progressing;
+  if (progressing) {
+    $("updateProgress").value = info.percent;
+    $("updatePercent").textContent = info.percent + "%";
+  }
   $("updateHeading").textContent = info.installed ? "Update installed" : available ? "SnapDropper " + info.version : "SnapDropper " + version;
   $("updateStatus").textContent = info.busy || (info.installed ? "Reload to finish. This clears saved trim edits." :
     install ? "A signed Windows update is ready. Finish any downloads before updating." :
     available ? "This is a source installation. Update your checkout or install the Windows ZIP from GitHub." :
     info.checked ? "Up to date. Last checked " + new Date(info.checked).toLocaleString() : "Checks GitHub at startup and every hour.");
-  $("updateNotes").hidden = !available || !info.notes;
-  $("updateNotes").textContent = info.notes || "";
+  $("updateNotes").hidden = !available || !info.notes || info.installed;
+  if ($("updateNotes").textContent !== (info.notes || "")) $("updateNotes").textContent = info.notes || "";
   $("updateError").hidden = !info.error;
   $("updateError").textContent = info.error || "";
   const action = $("updateAction");
   action.disabled = !!info.busy;
-  action.textContent = info.installed ? "Reload extension" : install ? "Update now" : "Check for updates";
+  action.textContent = progressing ? "Updating…" : info.installed ? "Reload extension" : install ? "Update now" : "Check for updates";
   action.onclick = () => send(info.installed ? "reloadUpdate" : install ? "installUpdate" : "checkUpdate", {version:info.version});
 }
 $("version").onclick = () => {stopPreview(); $("updateDialog").showModal();};

@@ -260,7 +260,7 @@ async function handle(client, msg) {
   if (msg.type === "installUpdate") return updates.install(msg.version);
   if (msg.type === "reloadUpdate") return updates.reload();
   if (updates.blocked) {
-    client.postMessage({type:"error",message:"Open the version button below to finish updating SnapDropper."});
+    client.postMessage({type:"updating"});
     return;
   }
   switch (msg.type) {
