@@ -6,7 +6,14 @@ using System.Text.Json;
 
 if (args is ["--update", var archive]) {
     UpdateTests.Run(archive);
-    return;
+    return 0;
+}
+
+// yt-dlp stand-in started by BotCheckTests.
+if (Path.GetFileName(Environment.ProcessPath) == BotCheckTests.Tool) return BotCheckTests.FakeTool(args);
+if (args is ["--bot-check"]) {
+    await BotCheckTests.Run();
+    return 0;
 }
 
 static void Check(bool success, string label)
@@ -77,7 +84,7 @@ try {
         Check(name == "Product demo.mp4" && tracks.Contains("video") && tracks.Contains("audio"),"Amazon MP4 with audio");
         var demoClip = await downloader.Save(found,"mp3",0,_ => {},default,new(1500,3000));
         Check(Math.Abs(Seconds(Probe(demoClip)[0],"duration") - 1.5)<.1,"Amazon MP3 clip");
-        return;
+        return 0;
     }
     if (Environment.GetEnvironmentVariable("LIVE_SITES") == "1") {
         var sites = new[] {
@@ -99,8 +106,9 @@ try {
                 Check(Math.Abs(Seconds(Probe(cutName)[0],"duration") - 1.5)<.1,"public direct MP3 clip");
             }
         }));
-        return;
+        return 0;
     }
+    await BotCheckTests.Run();
     var combined = new TransferProgress([800, 200]);
     Check(combined.Update(0, 400, 800, false) == 40 && combined.Update(0, 800, 800, true) == 80
         && combined.Update(1, 0, 200, false) == 80 && combined.Update(1, 100, 200, false) == 90
@@ -245,3 +253,4 @@ try {
 } finally {
     Directory.Delete(dir, recursive: true);
 }
+return 0;

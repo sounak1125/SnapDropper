@@ -63,12 +63,15 @@ partial class Downloader(string tools, string downloads)
         if (proc.ExitCode != 0) throw UserError.FromTool(errors);
     }
 
+    static readonly TimeSpan[] BotRetryDelays = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3)];
+
     public async Task<Media> Inspect(string id, CancellationToken token, string? url = null, int item = 1, double duration = 0,
         string? amazonTitle = null)
     {
         bool web = url != null;
         if (!web && !Regex.IsMatch(id, @"\A[A-Za-z0-9_-]{11}\z")) throw new UserError("Invalid YouTube video ID.");
-        string? metadata = null;
+        string? metadata = null, found = null;
+        BotCheckError? blocked = null;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(60));
         try {
@@ -85,12 +88,23 @@ partial class Downloader(string tools, string downloads)
                     media = media with { Title = amazonTitle.Trim() };
                 return media;
             }
-            await Run(["--dump-single-json", "--skip-download", "--", "https://www.youtube.com/watch?v=" + id],
-                tools, s => metadata = s, timeout.Token);
+            // YouTube's bot check can reject one request and accept the next. All attempts share the timeout above.
+            for (int attempt = 0; metadata == null; attempt++) {
+                try {
+                    await Run(["--dump-single-json", "--skip-download", "--", "https://www.youtube.com/watch?v=" + id],
+                        tools, s => found = s, timeout.Token);
+                    metadata = found ?? throw new UserError("No video information was returned.");
+                } catch (BotCheckError e) when (attempt < BotRetryDelays.Length) {
+                    blocked = e;
+                    await Task.Delay(BotRetryDelays[attempt], timeout.Token);
+                }
+            }
+        } catch (OperationCanceledException) when (blocked != null && !token.IsCancellationRequested) {
+            throw blocked;
         } catch (OperationCanceledException) when (!token.IsCancellationRequested) {
             throw new UserError("The site took too long to respond. Check your connection and retry.");
         }
-        return Media.Parse(metadata ?? throw new UserError("No video information was returned."), id);
+        return Media.Parse(metadata, id);
     }
 
     public async Task<string> Save(Media media, string format, int resolution, Action<object> send, CancellationToken token,

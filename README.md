@@ -87,6 +87,7 @@ The helper seeks into the source and may read nearby frames or segments. It does
 - **No video** — open the individual post or video in your active tab. A playlist or profile link alone is insufficient.
 - **Helper missing** — finish any downloads, close the popup, rerun **Setup.cmd**, then reload the extension in Chrome. The expected ID is `hcabdiipdgbmoghdcagmgdkbfpjmndkp`.
 - **Video unavailable** — refresh the page and retry. Private, age-restricted, paid, DRM-protected and live content are outside this version. No cookies or account credentials are used. YouTube changes can require a newer yt-dlp release.
+- **YouTube is blocking automated requests** — YouTube asked for a bot check. SnapDropper retries twice, then shows this message. It can affect some public videos and not others. Wait a while and retry.
 - **Processing failed** — check free disk space. Separate streams and the merged file need temporary space. Normal cancellation removes temporary files. Closing Chrome completely or a system crash may interrupt a download and leave an incomplete `.snapdropper-…` folder in the selected location.
 
 Download only where the site's terms and the rights holder allow it. Support for every video or format cannot be guaranteed.
@@ -105,7 +106,7 @@ Run `node tests/amazon.cjs` with the Playwright settings below for a synthetic A
 
 Run the additional source checks with `node --test tests/sources.test.mjs`. Set FEED_TEST=1 for the preview test to simulate an X feed. LIVE_SITES=1 enables public X and Instagram format checks in the browser and .NET tests. The latter also checks a direct Blender MP4 and MP3 clip in a temporary folder.
 
-From the project root after setup, run `node --test tests/video.test.mjs` and `dotnet run --project tests`. The latter uses a temporary loopback server, short 4K and portrait fixtures and a test tone. It exercises real yt-dlp and FFmpeg, then checks the files with FFprobe.
+From the project root after setup, run `node --test tests/video.test.mjs` and `dotnet run --project tests`. The latter uses a temporary loopback server, short 4K and portrait fixtures and a test tone. It exercises real yt-dlp and FFmpeg, then checks the files with FFprobe. Run `dotnet run --project tests -- --bot-check` for the YouTube retry checks alone. They use a stand-in for yt-dlp and need no installed tools or network.
 
 Optional browser checks use Playwright Core with Chromium installed. Run `node tests/browser.cjs` with `PLAYWRIGHT_CORE` pointing to a local playwright-core installation and `TEST_CHROMIUM` pointing to a compatible Chrome for Testing executable if needed. A disposable profile emulates the active tab URL and uses a mock native port for progress tests. Set `LIVE_TEST=1` for a real video metadata check through the installed helper. Setting both `LIVE_TEST=1` and `LIVE_DOWNLOAD=1` also saves a 360p test copy of [Big Buck Bunny](https://peach.blender.org/about/) (© 2008 Blender Foundation, CC BY 3.0) to Downloads.
 

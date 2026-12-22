@@ -86,6 +86,8 @@ class UserError(string message) : Exception(message)
     {
         string s = log.ToLowerInvariant();
         if (s.Contains("no space") || s.Contains("disk full")) return new("There isn't enough free disk space.");
+        // Checked before "sign in": the full message is "Sign in to confirm you're not a bot".
+        if (s.Contains("not a bot")) return new BotCheckError();
         if (s.Contains("private video") || s.Contains("sign in") || s.Contains("login") || s.Contains("log in") || s.Contains("members-only") || s.Contains("age-restricted"))
             return new("This site requires sign-in or additional access. Try a public post.");
         if (s.Contains("unsupported url") || s.Contains("no video") || s.Contains("no media"))
@@ -100,3 +102,5 @@ class UserError(string message) : Exception(message)
         return new("Couldn't read this video. Refresh and try again, or check for a yt-dlp update.");
     }
 }
+
+class BotCheckError() : UserError("YouTube is blocking automated requests for this video right now. Try again later.");
