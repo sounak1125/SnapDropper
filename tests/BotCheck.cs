@@ -45,8 +45,18 @@ static class BotCheckTests
             var log = Path.Combine(tools, "lookups.txt");
             return (media, error, File.Exists(log) ? File.ReadAllText(log).Length : 0, clock.Elapsed.TotalSeconds);
         } finally {
-            Directory.Delete(tools, recursive: true);
+            await DeleteFolder(tools);
         }
+    }
+
+    // Windows can keep a program locked for a moment after it exits. A leftover temporary folder isn't a test failure.
+    static async Task DeleteFolder(string path)
+    {
+        for (var attempt = 0; attempt < 20; attempt++) {
+            try { Directory.Delete(path, recursive: true); return; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(250); }
+        }
+        Console.WriteLine("Note: couldn't remove " + path);
     }
 
     public static async Task Run()
