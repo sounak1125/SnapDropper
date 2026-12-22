@@ -21,7 +21,7 @@ const ext = path.resolve(__dirname,"../extension");
     await page.waitForFunction(() => !document.querySelector("#updateAction").disabled);
     await worker.evaluate(() => {
       chrome.runtime.sendNativeMessage = async (_,req) => req.type === "checkUpdate" ?
-        {type:"release",version:"1.1.2",managed:true,notes:"• Improved video detection\n• More accurate clip timing"} : {};
+        {type:"release",version:"9.9.9",managed:true,notes:"• Improved video detection\n• More accurate clip timing"} : {};
       chrome.runtime.connectNative = () => {
         let emit;
         return {

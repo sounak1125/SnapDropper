@@ -1,4 +1,4 @@
-SnapDropper 1.1.1
+SnapDropper 1.1.2
 Made by Sounak
 
 Open How to Install.pdf for step-by-step screenshots.

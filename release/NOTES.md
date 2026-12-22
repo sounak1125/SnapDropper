@@ -1,4 +1,4 @@
-• Track future update downloads with a percentage bar, followed by verification and installation status.
-• See the animated Sounak signature with a smaller version button underneath.
+• Tries again by itself when YouTube blocks a video check.
+• Shows a clearer message if YouTube keeps blocking it. Some videos may still be blocked.
 
-Version 1.1.0 shows its original status message during this upgrade. Choose Reload extension to finish. First install or upgrading from 1.0.x? Extract the Windows ZIP and run Install.cmd.
+Choose Update now, then Reload extension to finish. First install or upgrading from 1.0.x? Extract the Windows ZIP and run Install.cmd.
